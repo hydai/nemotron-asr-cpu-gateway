@@ -27,19 +27,17 @@ Run sudo commands yourself; the project does not require Codex or the service pr
 From this repository root:
 
 ```bash
-/home/hydai/.local/bin/uv python install 3.12
-UV_CACHE_DIR="$PWD/.uv-cache" /home/hydai/.local/bin/uv venv --python 3.12 .venv
-UV_CACHE_DIR="$PWD/.uv-cache" /home/hydai/.local/bin/uv pip install --python .venv/bin/python --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-UV_CACHE_DIR="$PWD/.uv-cache" /home/hydai/.local/bin/uv pip install --python .venv/bin/python 'numba>=0.62' 'nemo_toolkit[asr]' huggingface_hub soundfile librosa
-UV_CACHE_DIR="$PWD/.uv-cache" /home/hydai/.local/bin/uv pip install --python .venv/bin/python onnxruntime fastapi uvicorn python-multipart
+scripts/setup_env.sh
 ```
+
+This creates `.venv` with Python 3.12 and installs CPU PyTorch, NeMo ASR, ONNX Runtime, FastAPI, Uvicorn, and multipart upload support. Set `UV_BIN=/path/to/uv` first if `uv` is not at `/home/hydai/.local/bin/uv`.
 
 ### 3. Download The Model
 
 The `.nemo` file is large and is intentionally not tracked by Git:
 
 ```bash
-HF_HOME="$PWD/.cache/huggingface" .venv/bin/hf download nvidia/nemotron-3.5-asr-streaming-0.6b nemotron-3.5-asr-streaming-0.6b.nemo --local-dir models/nvidia-nemotron-3.5-asr-streaming-0.6b
+scripts/download_model.sh
 ```
 
 Expected model path:
@@ -53,18 +51,36 @@ models/nvidia-nemotron-3.5-asr-streaming-0.6b/nemotron-3.5-asr-streaming-0.6b.ne
 Use workspace-local cache directories so libraries do not write into the real `$HOME`. Bind to `0.0.0.0` only when the service should be reachable from other machines on the network.
 
 ```bash
-HOME="$PWD/.home" \
-HF_HOME="$PWD/.cache/huggingface" \
-TORCH_HOME="$PWD/.cache/torch" \
-MPLCONFIGDIR="$PWD/.cache/matplotlib" \
-.venv/bin/python scripts/serve_nemo_cpu.py \
-  --host 0.0.0.0 \
-  --port 46185 \
-  --threads 4 \
-  --ffmpeg-bin /usr/bin/ffmpeg
+scripts/run_service.sh
 ```
 
 Startup takes about 50 seconds on the Intel N150 test machine because the 2.3 GB model is restored once at service boot. Keep this process running.
+
+For a new machine, you can run setup, model download, and service startup in one command:
+
+```bash
+scripts/deploy_service.sh
+```
+
+`deploy_service.sh` blocks in the foreground after startup because it hands control to the HTTP service.
+
+Configuration is through environment variables:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `HOST` | `0.0.0.0` | Bind address |
+| `PORT` | `46185` | HTTP port |
+| `THREADS` | `4` | PyTorch CPU threads |
+| `MAX_UPLOAD_MIB` | `256` | Max upload size |
+| `FFMPEG_BIN` | `/usr/bin/ffmpeg` if present, otherwise `ffmpeg` | Audio decoder/converter |
+| `MODEL` | `models/nvidia-nemotron-3.5-asr-streaming-0.6b/nemotron-3.5-asr-streaming-0.6b.nemo` | `.nemo` checkpoint |
+| `UV_BIN` | `/home/hydai/.local/bin/uv` | Used by `setup_env.sh` |
+
+Example:
+
+```bash
+PORT=8000 THREADS=2 FFMPEG_BIN=/usr/bin/ffmpeg scripts/run_service.sh
+```
 
 If a host firewall is enabled, open the service port yourself:
 

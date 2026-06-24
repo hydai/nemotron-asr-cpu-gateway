@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+"$ROOT/scripts/setup_env.sh"
+"$ROOT/scripts/download_model.sh"
+exec "$ROOT/scripts/run_service.sh" "$@"
