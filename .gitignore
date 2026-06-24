@@ -1,0 +1,8 @@
+.cache/
+.home/
+.uv-cache/
+.venv/
+models/
+outputs/
+__pycache__/
+*.py[cod]
