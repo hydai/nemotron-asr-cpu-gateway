@@ -1,6 +1,6 @@
-# Nemotron 3.5 ASR CPU Baseline
+# Nemotron ASR CPU Gateway
 
-This workspace runs `nvidia/nemotron-3.5-asr-streaming-0.6b` on CPU through NeMo.
+This repository runs `nvidia/nemotron-3.5-asr-streaming-0.6b` on CPU through NeMo and exposes it as an HTTP ASR service with OpenAI-compatible Whisper transcription endpoints.
 
 ## Service Deployment
 
@@ -34,7 +34,7 @@ This creates `.venv` with Python 3.12 and installs CPU PyTorch, NeMo ASR, ONNX R
 
 ### 3. Download The Model
 
-The `.nemo` file is large and is intentionally not tracked by Git:
+The `.nemo` file is large, is licensed separately by NVIDIA under OpenMDW-1.1, and is intentionally not tracked by Git:
 
 ```bash
 scripts/download_model.sh
@@ -360,3 +360,13 @@ The Hugging Face checkpoint target references `nemo.collections.asr.models.rnnt_
 The transcribe script also patches prompt length construction to use the encoder's actual time dimension. Without that patch, this environment hits a one-frame prompt mismatch on the test WAV.
 
 WAV works through `soundfile` even without `ffmpeg`. MP3/M4A and non-16 kHz inputs require `ffmpeg` so the service can convert them to 16 kHz mono WAV.
+
+## License
+
+The service code, scripts, and documentation in this repository are licensed under the Apache License 2.0. See `LICENSE`.
+
+The NVIDIA Nemotron 3.5 ASR model weights are not included in this repository and remain governed by their own terms, currently OpenMDW-1.1 on the Hugging Face model page:
+
+```text
+https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b
+```
