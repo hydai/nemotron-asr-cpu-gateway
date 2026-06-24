@@ -8,10 +8,10 @@ Use this path to deploy the HTTP ASR service. The service keeps the NeMo model l
 
 ### 1. Install Prerequisites
 
-Python is managed with `uv`. This workspace expects `uv` at:
+Python is managed with `uv`. By default, the setup script expects `uv` at:
 
 ```bash
-/home/hydai/.local/bin/uv
+$HOME/.local/bin/uv
 ```
 
 Install `ffmpeg` on the host so the service can accept MP3, M4A, non-16 kHz WAV, and other ffmpeg-decodable inputs. On Ubuntu:
@@ -30,7 +30,7 @@ From this repository root:
 scripts/setup_env.sh
 ```
 
-This creates `.venv` with Python 3.12 and installs CPU PyTorch, NeMo ASR, ONNX Runtime, FastAPI, Uvicorn, and multipart upload support. Set `UV_BIN=/path/to/uv` first if `uv` is not at `/home/hydai/.local/bin/uv`.
+This creates `.venv` with Python 3.12 and installs CPU PyTorch, NeMo ASR, ONNX Runtime, FastAPI, Uvicorn, and multipart upload support. Set `UV_BIN=/path/to/uv` first if `uv` is not at `$HOME/.local/bin/uv`.
 
 ### 3. Download The Model
 
@@ -74,7 +74,7 @@ Configuration is through environment variables:
 | `MAX_UPLOAD_MIB` | `256` | Max upload size |
 | `FFMPEG_BIN` | `/usr/bin/ffmpeg` if present, otherwise `ffmpeg` | Audio decoder/converter |
 | `MODEL` | `models/nvidia-nemotron-3.5-asr-streaming-0.6b/nemotron-3.5-asr-streaming-0.6b.nemo` | `.nemo` checkpoint |
-| `UV_BIN` | `/home/hydai/.local/bin/uv` | Used by `setup_env.sh` |
+| `UV_BIN` | `$HOME/.local/bin/uv` | Used by `setup_env.sh` |
 
 Example:
 
